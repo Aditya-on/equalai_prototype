@@ -12,8 +12,9 @@ import {
 
 type Screen = "home" | "profile" | "report" | "choose-type" | "unknown-type" | "specific" | "contacts" | "contact-instruction" | "instructions" | "active";
 type Instruction = { id:number; target:string; detail:string; enabled:boolean };
+type ContactEntry = { name: string; phone: string; initials: string };
 
-const contacts = [
+const contacts: ContactEntry[] = [
   {name:"Aarav Sharma", phone:"+91 98765 43210", initials:"AS"},
   {name:"Priya Mehta", phone:"+91 98220 12345", initials:"PM"},
   {name:"Rahul Verma", phone:"+91 97654 32109", initials:"RV"},
@@ -71,7 +72,7 @@ export default function HomePage() {
   const [unknownMode,setUnknownMode] = useState<"all"|"specific">("all");
   const [number,setNumber] = useState("");
   const [instruction,setInstruction] = useState("");
-  const [selectedContact,setSelectedContact] = useState<(typeof contacts)[number] | null>(null);
+  const [selectedContact,setSelectedContact] = useState<ContactEntry | null>(null);
   const [query,setQuery] = useState("");
   const [instructions,setInstructions] = useState(initialInstructions);
   const [toast,setToast] = useState("");
@@ -248,11 +249,11 @@ function SpecificScreen({mode,number,setNumber,instruction,setInstruction,onSave
   </div>;
 }
 
-function ContactsScreen({query,setQuery,contacts,onSelect}:{query:string;setQuery:(v:string)=>void;contacts:typeof contacts;onSelect:(c:(typeof contacts)[number])=>void}) {
+function ContactsScreen({query,setQuery,contacts,onSelect}:{query:string;setQuery:(v:string)=>void;contacts:ContactEntry[];onSelect:(c:ContactEntry)=>void}) {
   return <div className="flow-screen contacts-screen"><p className="intro">Select a contact to create a personal call instruction.</p><div className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search name or phone number"/></div><div className="contact-list">{contacts.map(c=><button className="contact-row" key={c.phone} onClick={()=>onSelect(c)}><span className="contact-avatar">{c.initials}</span><span><b>{c.name}</b><small>{c.phone}</small></span><ChevronRight/></button>)}{contacts.length===0&&<p className="empty-state">No contacts found. Try another search.</p>}</div></div>;
 }
 
-function ContactInstruction({contact,instruction,setInstruction,onSave}:{contact:(typeof contacts)[number];instruction:string;setInstruction:(v:string)=>void;onSave:()=>void}) {
+function ContactInstruction({contact,instruction,setInstruction,onSave}:{contact:ContactEntry;instruction:string;setInstruction:(v:string)=>void;onSave:()=>void}) {
   return <div className="flow-screen form-screen"><div className="selected-contact"><span className="contact-avatar">{contact.initials}</span><span><b>{contact.name}</b><small>{contact.phone}</small></span></div><p className="intro">What should Equal tell {contact.name.split(" ")[0]} when they call?</p><label className="field-label">YOUR INSTRUCTION<textarea value={instruction} onChange={e=>setInstruction(e.target.value)} placeholder={`Example: Tell ${contact.name.split(" ")[0]} I’ll call back after 6 PM.`} rows={5}/></label><div className="example-prompt"><Sparkles size={16}/><span>Equal will communicate your message naturally and share the caller’s response in your call report.</span></div><button className="primary-button" onClick={onSave}>Save instruction <Check size={18}/></button></div>;
 }
 
